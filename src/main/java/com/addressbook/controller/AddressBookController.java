@@ -1,16 +1,15 @@
 /*
  * Project Name: AddressBookApp
- * Use Case: Section 2 - UC1 (Introduce DTO and Model Layer)
+ * Use Case: Section 2 - UC2 (Delegate REST Requests to Service Layer)
  * Author: Deepanwitha
  * Description:
- *   Handles REST requests using AddressBookDTO, AddressBook model, and AddressBookMapper.
+ *   Handles REST requests and delegates business operations to AddressBookService.
  */
 
 package com.addressbook.controller;
 
 import com.addressbook.dto.AddressBookDTO;
-import com.addressbook.mapper.AddressBookMapper;
-import com.addressbook.model.AddressBook;
+import com.addressbook.service.AddressBookService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -24,12 +23,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * REST controller handling Address Book API requests with DTO/Model mapping.
+ * REST controller delegating Address Book operations to {@link AddressBookService}.
  */
 @RestController
 @RequestMapping("/addressbook")
@@ -37,48 +34,55 @@ public class AddressBookController {
 
     private static final Logger logger = LoggerFactory.getLogger(AddressBookController.class);
 
-    // Temporary ID counter until in-memory storage is introduced in Section 2 UC3
-    private final AtomicInteger idCounter = new AtomicInteger(1);
+    private final AddressBookService addressBookService;
+
+    /**
+     * Injects the Address Book service via constructor injection.
+     *
+     * @param addressBookService service handling contact operations
+     */
+    public AddressBookController(AddressBookService addressBookService) {
+        this.addressBookService = addressBookService;
+    }
 
     /**
      * Retrieves all contacts.
      *
-     * @return HTTP 200 with an empty contact list (storage added in UC3)
+     * @return HTTP 200 with list of contact DTOs
      */
     @GetMapping({"", "/"})
     public ResponseEntity<List<AddressBookDTO>> getAllContacts() {
         logger.info("GET request received for all contacts");
-        return ResponseEntity.ok(new ArrayList<>());
+        return ResponseEntity.ok(addressBookService.getAllContacts());
     }
 
     /**
-     * Retrieves a contact by ID.
+     * Retrieves a contact by its identifier.
      *
      * @param id contact identifier
-     * @return HTTP 200 with a sample mapped contact DTO
+     * @return HTTP 200 with the matching contact DTO
      */
     @GetMapping("/get/{id}")
     public ResponseEntity<AddressBookDTO> getContactById(@PathVariable int id) {
         logger.info("GET request received for contact ID: {}", id);
-        AddressBook model = new AddressBook(id, "Sample", "Contact", "9876543210");
-        return ResponseEntity.ok(AddressBookMapper.toDTO(model));
+        return ResponseEntity.ok(addressBookService.getContactById(id));
     }
 
     /**
-     * Creates a contact using the incoming DTO.
+     * Creates a new contact.
      *
      * @param dto incoming contact payload
-     * @return HTTP 201 with the mapped contact DTO
+     * @return HTTP 201 with the created contact DTO
      */
     @PostMapping("/create")
     public ResponseEntity<AddressBookDTO> createContact(@RequestBody AddressBookDTO dto) {
         logger.info("POST request received to create contact");
-        AddressBook model = AddressBookMapper.toModel(dto, idCounter.getAndIncrement());
-        return ResponseEntity.status(HttpStatus.CREATED).body(AddressBookMapper.toDTO(model));
+        AddressBookDTO response = addressBookService.createContact(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /**
-     * Updates an existing contact by ID.
+     * Updates an existing contact.
      *
      * @param id contact identifier
      * @param dto updated contact payload
@@ -89,19 +93,18 @@ public class AddressBookController {
             @PathVariable int id,
             @RequestBody AddressBookDTO dto) {
         logger.info("PUT request received for contact ID: {}", id);
-        AddressBook model = AddressBookMapper.toModel(dto, id);
-        return ResponseEntity.ok(AddressBookMapper.toDTO(model));
+        return ResponseEntity.ok(addressBookService.updateContact(id, dto));
     }
 
     /**
-     * Deletes a contact by ID.
+     * Deletes a contact by its identifier.
      *
      * @param id contact identifier
-     * @return HTTP 200 with a confirmation message
+     * @return HTTP 200 with a deletion confirmation message
      */
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteContact(@PathVariable int id) {
         logger.info("DELETE request received for contact ID: {}", id);
-        return ResponseEntity.ok("DELETE request successful for ID: " + id);
+        return ResponseEntity.ok(addressBookService.deleteContact(id));
     }
 }
