@@ -1,9 +1,10 @@
 /*
  * Project Name: AddressBookApp
- * Use Case: Section 2 - UC1 (Introduce DTO and Model Layer)
+ * Use Case: Section 2 - UC3 (In-Memory Storage and Exception Handling)
  * Author: Deepanwitha
  * Description:
- *   Utility mapper converting between AddressBookDTO and AddressBook domain models.
+ *   Utility mapper converting between AddressBookDTO and AddressBook domain models,
+ *   including contact identifiers in DTO responses.
  */
 
 package com.addressbook.mapper;
@@ -40,13 +41,15 @@ public final class AddressBookMapper {
      * Converts an {@link AddressBook} domain model into an {@link AddressBookDTO}.
      *
      * @param model domain model instance
-     * @return mapped contact DTO
+     * @return mapped contact DTO including its ID
      */
     public static AddressBookDTO toDTO(AddressBook model) {
-        return new AddressBookDTO(
+        AddressBookDTO dto = new AddressBookDTO(
                 model.getFirstName(),
                 model.getLastName(),
                 model.getPhoneNumber()
         );
+        dto.setId(model.getId());
+        return dto;
     }
 }

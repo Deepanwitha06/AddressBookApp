@@ -1,18 +1,19 @@
 /*
  * Project Name: AddressBookApp
- * Use Case: Section 2 - UC1 (Introduce DTO and Model Layer)
+ * Use Case: Section 2 - UC3 (In-Memory Storage and Exception Handling)
  * Author: Deepanwitha
  * Description:
- *   Data Transfer Object for transferring contact details between clients and API layers.
+ *   Data Transfer Object for transferring contact ID and details between API layers.
  */
 
 package com.addressbook.dto;
 
 /**
- * DTO representing contact details exchanged via the REST API.
+ * DTO representing contact details and identifier exchanged via the REST API.
  */
 public class AddressBookDTO {
 
+    private int id;
     private String firstName;
     private String lastName;
     private String phoneNumber;
@@ -24,7 +25,7 @@ public class AddressBookDTO {
     }
 
     /**
-     * Creates a contact DTO with basic contact details.
+     * Creates a contact DTO with contact details.
      *
      * @param firstName contact first name
      * @param lastName contact last name
@@ -34,6 +35,14 @@ public class AddressBookDTO {
         this.firstName = firstName;
         this.lastName = lastName;
         this.phoneNumber = phoneNumber;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getFirstName() {
