@@ -1,95 +1,83 @@
 /*
  * Project Name: AddressBookApp
- * Use Case: Section 1 - UC2 (Unit Tests for REST Controller)
+ * Use Case: Section 2 - UC1 (DTO and Model Controller Tests)
  * Author: Deepanwitha
  * Description:
- *   Verifies HTTP status codes and response payloads for GET, POST, PUT,
- *   and DELETE endpoints in AddressBookController.
+ *   Unit tests verifying AddressBookController endpoints with AddressBookDTO and Model mapping.
  */
 
 package com.addressbook.controller;
 
+import com.addressbook.dto.AddressBookDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.Map;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Unit tests for {@link AddressBookController} (Section 1 - UC2).
+ * Unit tests for {@link AddressBookController} (Section 2 - UC1).
  */
 class AddressBookControllerTest {
 
-    private AddressBookController addressBookController;
+    private AddressBookController controller;
 
     @BeforeEach
     void setUp() {
-        addressBookController = new AddressBookController();
+        controller = new AddressBookController();
     }
 
     @Test
     void testGetAllContacts() {
-        ResponseEntity<Map<String, Object>> response = addressBookController.getAllContacts();
+        ResponseEntity<List<AddressBookDTO>> response = controller.getAllContacts();
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals("GET Request Successful", response.getBody().get("message"));
+        assertTrue(response.getBody().isEmpty());
     }
 
     @Test
     void testGetContactById() {
-        ResponseEntity<Map<String, Object>> response = addressBookController.getContactById(1);
+        ResponseEntity<AddressBookDTO> response = controller.getContactById(1);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(1, response.getBody().get("id"));
-        assertEquals("GET Contact Successful", response.getBody().get("message"));
+        assertEquals("Sample", response.getBody().getFirstName());
     }
 
     @Test
     void testCreateContact() {
-        Map<String, Object> contact = Map.of(
-                "firstName", "Deepanwitha",
-                "lastName", "Chennamsetti",
-                "phoneNumber", "9876543210"
-        );
+        AddressBookDTO dto = new AddressBookDTO("Deepanwitha", "Chennamsetti", "9876543210");
 
-        ResponseEntity<Map<String, Object>> response = addressBookController.createContact(contact);
+        ResponseEntity<AddressBookDTO> response = controller.createContact(dto);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals("POST Request Successful", response.getBody().get("message"));
-        assertEquals(contact, response.getBody().get("contact"));
+        assertEquals("Deepanwitha", response.getBody().getFirstName());
     }
 
     @Test
     void testUpdateContact() {
-        Map<String, Object> updatedContact = Map.of(
-                "firstName", "Deepanwitha",
-                "lastName", "Chennamsetti",
-                "phoneNumber", "9999999999"
-        );
+        AddressBookDTO dto = new AddressBookDTO("Deepanwitha", "Chennamsetti", "9999999999");
 
-        ResponseEntity<Map<String, Object>> response = addressBookController.updateContact(1, updatedContact);
+        ResponseEntity<AddressBookDTO> response = controller.updateContact(1, dto);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(1, response.getBody().get("id"));
-        assertEquals(updatedContact, response.getBody().get("updatedContact"));
-        assertEquals("PUT Request Successful", response.getBody().get("message"));
+        assertEquals("9999999999", response.getBody().getPhoneNumber());
     }
 
     @Test
     void testDeleteContact() {
-        ResponseEntity<Map<String, Object>> response = addressBookController.deleteContact(1);
+        ResponseEntity<String> response = controller.deleteContact(1);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(1, response.getBody().get("id"));
-        assertEquals("DELETE Request Successful", response.getBody().get("message"));
+        assertTrue(response.getBody().contains("successful"));
     }
 }
